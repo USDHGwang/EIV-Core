@@ -1,4 +1,10 @@
-> 📄 完整當前文檔(onboarding)見 `EIV-DOCS.md`;本檔為設計細節 archive。
+> **2026-06-07 的設計快照,2026-12-27 補註。** 現況以 `README.md` 為準。和現在不同的地方:
+> - selftest 現在是 184 項。文中的 23/23 是當時的數字。
+> - 簽章驗證、RPC 取 trace、鏈上 attest 都已實作。stub 版留給離線測試和 demo。
+> - 新增 GATE:執行前檢查提案交易,回傳 APPROVE 或 REJECT。所以「事後查證」只描述 RECORD 模式。
+> - 文中的「最小相容版」registry 只實作 ERC-8004 的 response/read 子集,不能稱為 ERC-8004 相容。
+>
+> 同期較新的紀錄見 `EIV-DOCS.md`;本檔為設計細節 archive。
 
 # DESIGN — Independent Execution-Integrity Validator for Agents
 
@@ -13,7 +19,7 @@
 
 ## 0. 一句話
 
-一隻**獨立、GLM-5.1 驅動的驗證 agent**:事後查證「某 agent 的鏈上交易有沒有照它被授權的 intent 執行」,把判定 attest 進 **ERC-8004 Validation Registry**;累積的判定餵 reputation,讓生態能拒絕亂來的 agent。**不碰錢、不擋交易、不是錢包。**
+一隻**獨立、GLM-5.1 驅動的驗證 agent**:事後查證「某 agent 的鏈上交易有沒有照它被授權的 intent 執行」,把判定 attest 進 **ERC-8004 Validation Registry**;累積的判定餵 reputation,讓生態能拒絕亂來的 agent。**不碰錢、不是錢包。**EIV 自己不送出也不攔截交易。執行前可以呼叫 GATE 取得 APPROVE 或 REJECT,要不要擋由呼叫端決定。
 
 ## 1. 問題(第一性)
 
@@ -22,8 +28,8 @@
 
 ## 2. 它「不是」什麼(定位防混淆)
 
-- **不是錢包 / 不是 enforcer**:它不在執行路徑裡、不擋交易(那是 AIP / FluxA / Cobo 的 enforcement)。
-- **不是即時牽繩**:它事後驗 + 記錄,不阻止當下那一筆。約束力來自 reputation/究責,見 §6。
+- **不是錢包 / 不是 enforcer**:EIV 自己不送出也不攔截交易。執行前可以呼叫 GATE 取得 APPROVE 或 REJECT,要不要擋由呼叫端決定。in-path enforcement 是 AIP / FluxA / Cobo 那條路。
+- **RECORD 模式不是即時牽繩**:事後驗 + 記錄,不阻止當下那一筆。約束力來自 reputation/究責,見 §6。
 - **不是身份 / TEE validator**:ERC-8004 上現有 validator(Oasis ROFL、Phala TEE、Reclaim ZK)驗的是「誰在操作 / 代碼可信」;**我們驗的是「執行有沒有對上 intent」—— 這格目前真空。**
 
 ## 3. 方法

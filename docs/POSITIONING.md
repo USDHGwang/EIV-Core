@@ -1,7 +1,7 @@
 # EIV — 定位、驗證模型與差異化
 
 > 2026-06-09 整理。涵蓋:定位、判斷依據(A–G)、verdict 的三種用法、跟現有方案的差異、
-> 為什麼可信、誠實邊界、demo 計畫。核心程式碼未因本文件變動。
+> 為什麼可信、誠實邊界、demo 計畫。核心程式碼未因本文件變動。2026-12-27 更新現況與 demo 進度。
 
 ## 一句話
 
@@ -61,7 +61,7 @@ invariant vs allowlist 的類比:allowlist = 舊式防毒(比對特徵庫,新威
 
 ## 為什麼可信(trust-minimization)
 
-不是「信我們」。EIV 的判定是:可重現(任何人拿同樣公開輸入重跑得同一 verdict)、規則公開、上鏈錨定(ERC-8004)、不託管不執行。可信度來自「可被獨立重驗」,不是權威。`predicates.py` 做成確定性、模型不能動的核心,就是這個理由。
+不是「信我們」。EIV 的判定是:可重現(任何人拿同樣公開輸入重跑得同一 verdict)、規則公開、判定可寫上鏈(ERC-8004 風格的 registry,只實作規格子集)、不託管不執行。可信度來自「可被獨立重驗」,不是權威。`predicates.py` 做成確定性、模型不能動的核心,就是這個理由。
 
 ## 誠實邊界(別被尖評審反殺)
 
@@ -70,7 +70,7 @@ invariant vs allowlist 的類比:allowlist = 舊式防毒(比對特徵庫,新威
 - `token_out` 要用**地址** pin,不能用符號(否則假 token 過關)。
 - invariant **只守它涵蓋的範圍**(錢被動的攻擊面守得好;沒寫到的怪招會漏 → `G` 標出)。
 - GATE 模式靠**模擬**,有 simulation-divergence(模擬乖、實際壞)→ 靠 RECORD 那層補。
-- **現況**:確定性核心 + 編排 + 儲存 + HTTP API 真且測過(selftest 23/23);三個邊界(簽章驗證 / 取 trace / 上鏈 attest)仍是 stub,介面凍好、可填真實作。
+- **現況(2026-12-27)**:selftest 184/184。簽章驗證預設啟用,沒有簽章的 intent 會標成未驗證;設定 `RPC_URL` 後從節點取 trace;設定 registry 地址和 attester 金鑰後寫上鏈。沒有設定時,trace 用 fixtures,attest 用 stub。
 
 ## Demo 計畫
 
@@ -78,8 +78,8 @@ invariant vs allowlist 的類比:allowlist = 舊式防毒(比對特徵庫,新威
 ① 白話設授權 → ② GLM agent 提案動作 + EIV 即時 ✓/✗ → ③ 🔴 重演 Grok 攻擊被擋 → ④ agent 成績單 / 信任查詢。
 
 補強(投報率排序):
-1. **跑真的 Grok tx**(公開、Base 上):顯示 EIV 對真實 $175K 盜領判 FAIL。最高槓桿、最省力。
-2. **attestation 真寫 Sepolia**:用 `eiv-contracts` 的 `EIVValidationRegistry`,把 stub 換成真上鏈一次,Etherscan 可查。
+1. **跑真的 Grok tx**(已完成):EIV 對 Base 上約 $175K 的盜領交易判 FAIL,違反 `B:Recipient`。
+2. **attestation 真寫 Sepolia**(已完成):地址和第一筆交易見 `contracts/DEPLOYMENTS.md`。
 3. **跟 allowlist 並排**:演「未知合約 EIV 照樣保護、allowlist 工具做不到」。
 
 天花板:verification 天生比炫 app 安靜;強度靠真實 + 可信(真 tx、真上鏈),不是視覺煙火。

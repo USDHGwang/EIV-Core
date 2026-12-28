@@ -1,14 +1,20 @@
 # EIV — Complete Project Docs (v3)
 
+> **2026-06-07 的設計快照,2026-12-27 補註。** 現況以 `README.md` 為準。和現在不同的地方:
+> - selftest 現在是 184 項。文中的 23/23 是當時的數字。
+> - 簽章驗證、RPC 取 trace、鏈上 attest 都已實作。stub 版留給離線測試和 demo。
+> - 新增 GATE:執行前檢查提案交易,回傳 APPROVE 或 REJECT。所以「事後驗證」只描述 RECORD 模式。
+> - 文中的「最小相容版」registry 只實作 ERC-8004 的 response/read 子集,不能稱為 ERC-8004 相容。
+
 > **EIV(Execution-Integrity Validator)** · AI × Web3 Agentic Builders Hackathon · **Z.AI 賽道(Web3 × Long-Horizon Task)**
-> **v3 · 2026-06-07** — 單一、當前、self-contained 的 onboarding 文件。整合並取代散落各處的當前狀態。
+> **v3 · 2026-06-07**:當時的 onboarding 文件,整合了散落各處的狀態。
 > 狀態:草稿(DRAFT)。技術主張皆回主來源核過(見 §19 Sources)。無金鑰 / 憑證 / 網路動作。
 
 ---
 
 ## 0. 這份文檔是什麼 / 給誰 / 整合了哪些來源
 
-**一句話**:EIV 是一隻**獨立、事後(post-hoc)**的驗證 agent —— 它查證「某個 AI agent 的一筆鏈上交易,有沒有照它**簽章的授權(intent)**執行」,把判定 **attest 進 ERC-8004**,累積成 reputation,讓生態能據此拒絕亂來的 agent。**它不碰錢、不擋交易、不是錢包。**
+**一句話**:EIV 是一隻**獨立、事後(post-hoc)**的驗證 agent —— 它查證「某個 AI agent 的一筆鏈上交易,有沒有照它**簽章的授權(intent)**執行」,把判定 **attest 進 ERC-8004**,累積成 reputation,讓生態能據此拒絕亂來的 agent。**它不碰錢、不是錢包。**EIV 自己不送出也不攔截交易。執行前可以呼叫 GATE 取得 APPROVE 或 REJECT,要不要擋由呼叫端決定。
 
 **給誰**:一位回來歸隊的**技術夥伴**(尤其是第二位技術成員 #2)。讀完這一份應能完整 onboard:知道我們在解什麼問題、系統定位、現在跑到哪、怎麼把它跑起來、Week 4 各自做什麼。
 
@@ -19,7 +25,7 @@
 - `week3/*.md`(已拍板的 Week-3 Ready Pack:賽道對齊、ERC-8004 事實、sprint、scope、risk 等)
 - `daily/2026-06-05｜06｜07.md`(決策軌跡)
 
-**本檔與 DESIGN.md 的關係**:本檔(EIV-DOCS.md)= 當前 onboarding 真相;DESIGN.md = 設計細節與第一性推導的 archive。兩者衝突時以本檔為準。本檔不重貼每份 week3 檔案逐字,細節指回子文件(見 §18 檔案地圖)。
+**本檔與 DESIGN.md 的關係**:兩份都是 2026-06 的紀錄。本檔(EIV-DOCS.md)較新;DESIGN.md = 設計細節與第一性推導的 archive。兩者衝突時以本檔為準。本檔不重貼每份 week3 檔案逐字,細節指回子文件(見 §18 檔案地圖)。
 
 ---
 
@@ -50,8 +56,8 @@
 **是**:一個獨立、事後、對「執行 vs 簽章授權」做 grounded 比對的驗證 + 究責(accountability)基礎設施。
 
 **不是**:
-- **不是錢包 / 不是 enforcer** —— 它不在執行路徑裡、不擋交易。in-path enforcement 是 AIP / FluxA / Cobo 那條路。
-- **不是即時牽繩** —— 它事後驗 + 記錄,不阻止當下那一筆;約束力來自 reputation / 究責(見 §7)。
+- **不是錢包 / 不是 enforcer**:EIV 自己不送出也不攔截交易。執行前可以呼叫 GATE 取得 APPROVE 或 REJECT,要不要擋由呼叫端決定。in-path enforcement 是 AIP / FluxA / Cobo 那條路。
+- **RECORD 模式不是即時牽繩**:事後驗 + 記錄,不阻止當下那一筆;約束力來自 reputation / 究責(見 §7)。
 - **不是身份 / TEE validator** —— ERC-8004 上現有 validator(Oasis ROFL、Phala TEE、Reclaim ZK)驗的是「誰在操作 / 代碼可信」;**我們驗的是「執行有沒有對上 intent」——這格目前真空。**
 - **不自己發明授權格式** —— 我們驗既有的簽章授權標準(見 §5 spec-source-agnostic),不另立新 spec(那是 adoption 死法)。
 
